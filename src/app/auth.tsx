@@ -1,14 +1,24 @@
-import React, { useState } from 'react';
-import { View, Text, TouchableOpacity, ScrollView, TextInput, Image, ActivityIndicator } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { router } from 'expo-router';
-import Animated, { FadeInDown, FadeInUp } from 'react-native-reanimated';
-import { StatusBar } from 'expo-status-bar';
+import { router } from "expo-router";
+import { StatusBar } from "expo-status-bar";
+import React, { useEffect, useState } from "react";
+import {
+  ActivityIndicator,
+  Image,
+  Platform,
+  ScrollView,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
+} from "react-native";
+import Animated, { FadeInDown, FadeInUp } from "react-native-reanimated";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { useTheme } from "../context/ThemeContext";
 
-import { useAuth, useOAuth } from '@clerk/clerk-expo';
-import * as WebBrowser from 'expo-web-browser';
-import * as Linking from 'expo-linking';
-import { useWarmUpBrowser } from '../hooks/useWarmUpBrowser';
+import { useAuth, useOAuth } from "@clerk/clerk-expo";
+import * as Linking from "expo-linking";
+import * as WebBrowser from "expo-web-browser";
+import { useWarmUpBrowser } from "../hooks/useWarmUpBrowser";
 
 WebBrowser.maybeCompleteAuthSession();
 
@@ -16,9 +26,17 @@ export default function HomeScreen() {
   // useWarmUpBrowser is a best practice for faster OAuth on Android
   useWarmUpBrowser();
 
-  const { isSignedIn, signOut } = useAuth();
-  const { startOAuthFlow } = useOAuth({ strategy: 'oauth_google' });
-  const [emailText, setEmailText] = useState('');
+  const { isDark, c } = useTheme();
+  const { isSignedIn, signOut, isLoaded } = useAuth();
+  const { startOAuthFlow } = useOAuth({ strategy: "oauth_google" });
+  const [emailText, setEmailText] = useState("");
+
+  // If already signed in, go to dashboard (handles OAuth redirect back to /auth)
+  useEffect(() => {
+    if (isLoaded && isSignedIn) {
+      router.replace('/dashboard');
+    }
+  }, [isLoaded, isSignedIn]);
   const [isGoogleLoading, setIsGoogleLoading] = useState(false);
   const [isSignOutLoading, setIsSignOutLoading] = useState(false);
 
@@ -34,97 +52,204 @@ export default function HomeScreen() {
   const onSelectGoogleAuth = React.useCallback(async () => {
     setIsGoogleLoading(true);
     try {
-      const { createdSessionId, setActive } = await startOAuthFlow({
-        redirectUrl: Linking.createURL('/'),
-      });
+      const redirectUrl = Platform.OS === 'web'
+        ? window.location.href
+        : Linking.createURL("/");
+      const { createdSessionId, setActive } = await startOAuthFlow({ redirectUrl });
       if (createdSessionId && setActive) {
         await setActive({ session: createdSessionId });
+        router.replace('/dashboard');
       }
     } catch (err) {
-      console.error('OAuth error', err);
+      console.error("OAuth error", err);
     } finally {
       setIsGoogleLoading(false);
     }
   }, [startOAuthFlow]);
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: '#080710' }}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: c.bg }}>
       <View className="flex-1">
-        <StatusBar style="light" />
-        
-        {/* Background Glowing Blobs */}
-        <View className="absolute top-[-10%] left-[10%] right-[10%] h-[350px] bg-purple-600/10 rounded-full blur-3xl" />
-        <View className="absolute bottom-[-10%] left-[-10%] w-[300px] h-[300px] bg-indigo-600/10 rounded-full blur-3xl" />
+        <StatusBar style={c.statusBar} />
 
-        <ScrollView 
+        {/* ── Ambient Glow ── */}
+        <View className="absolute top-[10%] left-[-20%] w-72 h-72 bg-blue-600/30 rounded-full blur-[100px]" />
+        <View className="absolute bottom-[20%] right-[-10%] w-80 h-80 bg-purple-600/20 rounded-full blur-[100px]" />
+
+        <ScrollView
           className="flex-1"
-          contentContainerStyle={{ paddingHorizontal: 24, paddingTop: 20, paddingBottom: 20, flexGrow: 1, justifyContent: 'center' }}
+          contentContainerStyle={{
+            paddingHorizontal: 24,
+            paddingTop: 20,
+            paddingBottom: 20,
+            flexGrow: 1,
+            justifyContent: "center",
+          }}
           showsVerticalScrollIndicator={false}
           bounces={false}
           overScrollMode="never"
         >
           {/* Main Logo & Header */}
-          <Animated.View 
+          <Animated.View
             entering={FadeInUp.duration(800).springify()}
             className="items-center mb-8"
           >
             <View className="items-center justify-center mb-[-50px] mt-[-50px]">
               <View className="absolute w-20 h-20 rounded-full " />
-              <Image 
-                source={require('../../assets/images/splash.png')} 
-                style={{ width: 250, height: 250, shadowColor: '#e8d6faff', shadowOffset: { width: 0, height: 0 }, shadowOpacity: 1, shadowRadius: 20 }} 
-                resizeMode="contain" 
+              <Image
+                source={require("../../assets/images/splash.png")}
+                style={{
+                  width: 250,
+                  height: 250,
+                  shadowColor: c.accent,
+                  shadowOffset: { width: 0, height: 0 },
+                  shadowOpacity: 0.5,
+                  shadowRadius: 20,
+                }}
+                resizeMode="contain"
               />
             </View>
 
-            <Text className="text-4xl font-extrabold text-white text-center tracking-tight mb-3">
+            <Text
+              style={{ color: c.text }}
+              className="text-4xl font-extrabold text-center tracking-tight mb-3"
+            >
               Code Quiz AI
             </Text>
-            
-            <Text className="text-slate-300 text-center text-sm leading-relaxed px-4">
-              Learn Python, JavaScript, OOPs etc with cinematic AI-powered explanations.
+
+            <Text
+              style={{ color: c.textSub }}
+              className="text-center text-sm leading-relaxed px-4"
+            >
+              Learn Python, JavaScript, OOPs etc with cinematic AI-powered
+              explanations.
             </Text>
           </Animated.View>
 
           {/* Feature Highlights Cards */}
-          <Animated.View 
+          <Animated.View
             entering={FadeInDown.duration(800).delay(200).springify()}
             className="mb-8"
           >
             {/* AI Explanations Card */}
-            <View className="bg-[#121422]/60 border border-white/10 rounded-[22px] p-5 flex-row items-center mb-4">
-              <View className="w-12 h-12 rounded-[16px] bg-amber-500/10 border border-amber-500/30 items-center justify-center mr-4">
+            <View
+              style={{
+                backgroundColor: isDark
+                  ? "rgba(255,255,255,0.06)"
+                  : "rgba(255,255,255,0.72)",
+                borderColor: c.border,
+                borderWidth: 1,
+              }}
+              className="rounded-[22px] p-5 flex-row items-center mb-4"
+            >
+              <View
+                style={{
+                  backgroundColor: isDark
+                    ? "rgba(251,191,36,0.15)"
+                    : "rgba(251,191,36,0.1)",
+                  borderColor: isDark
+                    ? "rgba(251,191,36,0.3)"
+                    : "rgba(251,191,36,0.3)",
+                  borderWidth: 1,
+                }}
+                className="w-12 h-12 rounded-[16px] items-center justify-center mr-4"
+              >
                 <Text className="text-xl">💡</Text>
               </View>
               <View className="flex-1">
-                <Text className="text-white font-bold text-base mb-1">AI Explanations</Text>
-                <Text className="text-slate-400 text-xs leading-relaxed">
-                  Understand concepts visually with microtask timelines & diagrams.
+                <Text
+                  style={{ color: c.text }}
+                  className="font-bold text-base mb-1"
+                >
+                  AI Explanations
+                </Text>
+                <Text
+                  style={{ color: c.textSub }}
+                  className="text-xs leading-relaxed"
+                >
+                  Understand concepts visually with microtask timelines &
+                  diagrams.
                 </Text>
               </View>
             </View>
 
             {/* Weakness Tracking Card */}
-            <View className="bg-[#121422]/60 border border-white/10 rounded-[22px] p-5 flex-row items-center mb-4">
-              <View className="w-12 h-12 rounded-[16px] bg-rose-500/10 border border-rose-500/30 items-center justify-center mr-4">
+            <View
+              style={{
+                backgroundColor: isDark
+                  ? "rgba(255,255,255,0.06)"
+                  : "rgba(255,255,255,0.72)",
+                borderColor: c.border,
+                borderWidth: 1,
+              }}
+              className="rounded-[22px] p-5 flex-row items-center mb-4"
+            >
+              <View
+                style={{
+                  backgroundColor: isDark
+                    ? "rgba(251,113,133,0.15)"
+                    : "rgba(251,113,133,0.1)",
+                  borderColor: isDark
+                    ? "rgba(251,113,133,0.3)"
+                    : "rgba(251,113,133,0.3)",
+                  borderWidth: 1,
+                }}
+                className="w-12 h-12 rounded-[16px] items-center justify-center mr-4"
+              >
                 <Text className="text-xl">🎯</Text>
               </View>
               <View className="flex-1">
-                <Text className="text-white font-bold text-base mb-1">Weakness Tracking</Text>
-                <Text className="text-slate-400 text-xs leading-relaxed">
+                <Text
+                  style={{ color: c.text }}
+                  className="font-bold text-base mb-1"
+                >
+                  Weakness Tracking
+                </Text>
+                <Text
+                  style={{ color: c.textSub }}
+                  className="text-xs leading-relaxed"
+                >
                   The AI adapts questions based on your mistakes.
                 </Text>
               </View>
             </View>
 
             {/* Memory Tricks Card */}
-            <View className="bg-[#121422]/60 border border-white/10 rounded-[22px] p-5 flex-row items-center mb-4">
-              <View className="w-12 h-12 rounded-[16px] bg-pink-500/10 border border-pink-500/30 items-center justify-center mr-4">
+            <View
+              style={{
+                backgroundColor: isDark
+                  ? "rgba(255,255,255,0.06)"
+                  : "rgba(255,255,255,0.72)",
+                borderColor: c.border,
+                borderWidth: 1,
+              }}
+              className="rounded-[22px] p-5 flex-row items-center mb-4"
+            >
+              <View
+                style={{
+                  backgroundColor: isDark
+                    ? "rgba(236,72,153,0.15)"
+                    : "rgba(236,72,153,0.1)",
+                  borderColor: isDark
+                    ? "rgba(236,72,153,0.3)"
+                    : "rgba(236,72,153,0.3)",
+                  borderWidth: 1,
+                }}
+                className="w-12 h-12 rounded-[16px] items-center justify-center mr-4"
+              >
                 <Text className="text-xl">🧠</Text>
               </View>
               <View className="flex-1">
-                <Text className="text-white font-bold text-base mb-1">Memory Tricks</Text>
-                <Text className="text-slate-400 text-xs leading-relaxed">
+                <Text
+                  style={{ color: c.text }}
+                  className="font-bold text-base mb-1"
+                >
+                  Memory Tricks
+                </Text>
+                <Text
+                  style={{ color: c.textSub }}
+                  className="text-xs leading-relaxed"
+                >
                   Quick mnemonics & smart recall systems for interviews.
                 </Text>
               </View>
@@ -132,13 +257,13 @@ export default function HomeScreen() {
           </Animated.View>
 
           {/* Action Panel */}
-          <Animated.View 
+          <Animated.View
             entering={FadeInDown.duration(800).delay(400).springify()}
             className="w-full mt-2"
           >
             {isSignedIn ? (
               <View>
-                <TouchableOpacity 
+                <TouchableOpacity
                   activeOpacity={0.8}
                   onPress={() => router.push(`/dashboard`)}
                   className="bg-[#5f48f4] rounded-2xl py-4 items-center justify-center mb-4"
@@ -148,7 +273,7 @@ export default function HomeScreen() {
                   </Text>
                 </TouchableOpacity>
 
-                <TouchableOpacity 
+                <TouchableOpacity
                   activeOpacity={0.8}
                   onPress={handleSignOut}
                   disabled={isSignOutLoading}
@@ -174,9 +299,14 @@ export default function HomeScreen() {
                     onChangeText={setEmailText}
                     className="bg-white/5 border border-white/10 rounded-2xl p-4 text-white font-medium mb-3"
                   />
-                  <TouchableOpacity 
+                  <TouchableOpacity
                     activeOpacity={0.7}
-                    onPress={() => router.push({ pathname: '/login', params: { email: emailText } })}
+                    onPress={() =>
+                      router.push({
+                        pathname: "/login",
+                        params: { email: emailText },
+                      })
+                    }
                     className="bg-[#5f48f4] rounded-2xl py-4 flex-row items-center justify-center shadow-lg"
                   >
                     <Text className="text-white font-extrabold text-base tracking-wide">
@@ -187,11 +317,13 @@ export default function HomeScreen() {
 
                 <View className="flex-row items-center justify-center my-4">
                   <View className="flex-1 h-[1px] bg-white/10" />
-                  <Text className="text-gray-500 px-4 text-xs font-bold uppercase tracking-wider">OR</Text>
+                  <Text className="text-gray-500 px-4 text-xs font-bold uppercase tracking-wider">
+                    OR
+                  </Text>
                   <View className="flex-1 h-[1px] bg-white/10" />
                 </View>
 
-                <TouchableOpacity 
+                <TouchableOpacity
                   activeOpacity={0.8}
                   onPress={onSelectGoogleAuth}
                   disabled={isGoogleLoading}
@@ -202,9 +334,11 @@ export default function HomeScreen() {
                   ) : (
                     <>
                       <View className="mr-3">
-                        <Image 
-                          source={{ uri: 'https://img.icons8.com/color/48/google-logo.png' }} 
-                          style={{ width: 24, height: 24 }} 
+                        <Image
+                          source={{
+                            uri: "https://img.icons8.com/color/48/google-logo.png",
+                          }}
+                          style={{ width: 24, height: 24 }}
                           resizeMode="contain"
                         />
                       </View>

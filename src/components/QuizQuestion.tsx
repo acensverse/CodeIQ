@@ -1,57 +1,65 @@
 import React from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
 import { QuizQuestion as QuizQuestionType, QuizOption } from '../constants/mockQuizData';
+import { useTheme } from '../context/ThemeContext';
 
 interface QuizQuestionProps {
   question: QuizQuestionType;
   selectedOptionId: string | null;
   onSelectOption: (option: QuizOption) => void;
   isSubmitted: boolean;
+  showResults?: boolean;
 }
 
-export default function QuizQuestion({ question, selectedOptionId, onSelectOption, isSubmitted }: QuizQuestionProps) {
+export default function QuizQuestion({ question, selectedOptionId, onSelectOption, isSubmitted, showResults = true }: QuizQuestionProps) {
+  const { c, isDark } = useTheme();
+
+  const codeBg = isDark ? '#1e293b' : '#f1f5f9';
+  const codeHeaderBg = isDark ? '#0f172a' : '#e2e8f0';
+  const codeText = isDark ? '#e2e8f0' : '#334155';
+  const codeBorder = isDark ? 'rgba(99,102,241,0.3)' : 'rgba(148,163,184,0.4)';
+
   return (
-    <View className="mb-4">
+    <View style={{ marginBottom: 16 }}>
       {question.codeSnippet && (
-        <View className="bg-[#0f172a] border border-indigo-500/30 rounded-2xl mb-8 overflow-hidden shadow-2xl">
-          <View className="bg-[#1e293b] px-4 py-2 border-b border-indigo-500/30 flex-row items-center gap-1.5">
-            <View className="w-3 h-3 rounded-full bg-rose-500/80" />
-            <View className="w-3 h-3 rounded-full bg-amber-500/80" />
-            <View className="w-3 h-3 rounded-full bg-emerald-500/80" />
-            <Text className="text-slate-400 text-[10px] font-bold uppercase tracking-widest ml-2">Code Snippet</Text>
+        <View style={{ backgroundColor: codeHeaderBg, borderWidth: 1, borderColor: codeBorder, borderRadius: 16, marginBottom: 32, overflow: 'hidden' }}>
+          <View style={{ backgroundColor: codeBg, paddingHorizontal: 16, paddingVertical: 8, borderBottomWidth: 1, borderBottomColor: codeBorder, flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+            <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: '#ef4444' }} />
+            <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: '#f59e0b' }} />
+            <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: '#10b981' }} />
+            <Text style={{ color: c.textMuted, fontSize: 10, fontWeight: '700', letterSpacing: 1, marginLeft: 8 }}>CODE SNIPPET</Text>
           </View>
-          <View className="p-5">
-            <Text className="text-indigo-100 font-mono text-sm leading-relaxed tracking-wider">{question.codeSnippet}</Text>
+          <View style={{ padding: 20 }}>
+            <Text style={{ color: codeText, fontFamily: 'monospace', fontSize: 13, lineHeight: 22 }}>{question.codeSnippet}</Text>
           </View>
         </View>
       )}
 
-      <View className="flex-col gap-y-3">
+      <View style={{ gap: 12 }}>
         {question.options.map((option) => {
           const isSelected = selectedOptionId === option.id;
-          
-          let borderClass = 'border-white/5';
-          let bgClass = 'bg-white/5';
-          let textClass = 'text-gray-300';
+
+          let borderColor = c.border;
+          let bgColor = c.card;
+          let textColor = c.text;
           let showCheckmark = false;
-          
-          if (isSelected) {
-            borderClass = 'border-indigo-500/50';
-            bgClass = 'bg-indigo-900/30';
-            textClass = 'text-white font-bold';
+
+          if (showResults && isSelected) {
+            borderColor = c.accent;
+            bgColor = isDark ? 'rgba(99,102,241,0.15)' : 'rgba(99,102,241,0.08)';
+            textColor = c.text;
           }
-          
-          // If submitted, show the correct/incorrect states
-          if (isSubmitted) {
+
+          if (showResults && isSubmitted) {
             if (option.isCorrect) {
-              borderClass = 'border-emerald-500/50';
-              bgClass = 'bg-emerald-900/20';
-              textClass = 'text-emerald-50 font-bold';
+              borderColor = '#10b981';
+              bgColor = isDark ? 'rgba(16,185,129,0.15)' : 'rgba(16,185,129,0.08)';
+              textColor = '#10b981';
               showCheckmark = true;
             } else if (isSelected && !option.isCorrect) {
-              borderClass = 'border-rose-500/50';
-              bgClass = 'bg-rose-900/20';
-              textClass = 'text-rose-100 font-bold';
+              borderColor = '#ef4444';
+              bgColor = isDark ? 'rgba(239,68,68,0.15)' : 'rgba(239,68,68,0.08)';
+              textColor = '#ef4444';
             }
           }
 
@@ -60,15 +68,15 @@ export default function QuizQuestion({ question, selectedOptionId, onSelectOptio
               key={option.id}
               disabled={isSubmitted}
               onPress={() => onSelectOption(option)}
-              className={`p-5 rounded-2xl border-2 flex-row justify-between items-center ${borderClass} ${bgClass}`}
+              style={{ padding: 20, borderRadius: 16, borderWidth: 2, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', borderColor, backgroundColor: bgColor }}
             >
-              <Text className={`text-base ${textClass} flex-1 mr-4`}>
+              <Text style={{ fontSize: 15, color: textColor, flex: 1, marginRight: 16, fontWeight: (showResults && (isSelected || isSubmitted)) ? '700' : '400' }}>
                 {option.text}
               </Text>
-              
+
               {showCheckmark && (
-                <View className="w-8 h-8 rounded-full bg-emerald-500/20 border border-emerald-500/50 items-center justify-center">
-                  <Text className="text-emerald-400 text-sm">✓</Text>
+                <View style={{ width: 28, height: 28, borderRadius: 14, backgroundColor: 'rgba(16,185,129,0.2)', borderWidth: 1, borderColor: 'rgba(16,185,129,0.5)', alignItems: 'center', justifyContent: 'center' }}>
+                  <Text style={{ color: '#10b981', fontSize: 14 }}>✓</Text>
                 </View>
               )}
             </TouchableOpacity>

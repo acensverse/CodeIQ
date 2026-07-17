@@ -2,6 +2,7 @@ import React from 'react';
 import { View, Text } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { AIAnalysis } from '../constants/mockQuizData';
+import { useTheme } from '../context/ThemeContext';
 
 interface InteractiveResultBoxProps {
   isCorrect: boolean;
@@ -11,48 +12,52 @@ interface InteractiveResultBoxProps {
 }
 
 export default function InteractiveResultBox({ isCorrect, analysis, weakPointAnalysis, visible }: InteractiveResultBoxProps) {
+  const { c, isDark } = useTheme();
   if (!visible) return null;
 
+  const card = isDark ? c.card : '#ffffff';
+  const border = isDark ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.08)';
+  const textMuted = isDark ? '#94a3b8' : '#64748b';
+  const textBody = isDark ? '#e2e8f0' : '#334155';
+
   return (
-    <Animated.View 
+    <Animated.View
       entering={FadeInDown.duration(400).springify()}
-      className="mt-6 p-5 rounded-3xl border border-white/15 shadow-xl"
+      style={{ marginTop: 24, padding: 20, borderRadius: 24, borderWidth: 1, borderColor: border, backgroundColor: card }}
     >
-      <View className="mb-5 flex-row items-center justify-center border-b border-white/10 pb-4">
-        <Text className={`text-2xl font-extrabold tracking-wide ${isCorrect ? 'text-emerald-400' : 'text-rose-400'}`}>
+      <View style={{ marginBottom: 20, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', borderBottomWidth: 1, borderBottomColor: border, paddingBottom: 16 }}>
+        <Text style={{ fontSize: 22, fontWeight: '800', color: isCorrect ? '#10b981' : '#ef4444' }}>
           {isCorrect ? '🎯 Correct!' : '❌ Incorrect!'}
         </Text>
       </View>
 
       {!isCorrect && weakPointAnalysis && (
-        <View className="mb-6 bg-rose-500/10 p-4 rounded-2xl border-2px border-rose-500/10">
-          <Text className="text-rose-400 font-bold text-sm uppercase tracking-wider mb-2">Your Weak Point</Text>
-          <Text className="text-rose-50 leading-relaxed text-base">{weakPointAnalysis}</Text>
+        <View style={{ marginBottom: 24, backgroundColor: isDark ? 'rgba(239,68,68,0.1)' : '#fef2f2', padding: 16, borderRadius: 16, borderWidth: 1, borderColor: isDark ? 'rgba(239,68,68,0.1)' : '#fecaca' }}>
+          <Text style={{ color: '#ef4444', fontWeight: '700', fontSize: 12, letterSpacing: 1, marginBottom: 8 }}>YOUR WEAK POINT</Text>
+          <Text style={{ color: textBody, lineHeight: 22, fontSize: 15 }}>{weakPointAnalysis}</Text>
         </View>
       )}
 
-      {/* Correct Answer is requested to be green and terminal-like if it's code */}
-      <View className="mb-6 bg-emerald-500/10 p-4 rounded-2xl border-2px border-emerald-500/10">
-        <Text className="text-emerald-400 font-bold text-sm uppercase tracking-wider mb-2">Correct Answer</Text>
-        {/* Render as a terminal-like block */}
-        <View className="bg-[#0b0f19] p-3 rounded-xl border border-emerald-500/20">
-          <Text className="text-emerald-100 font-mono text-base">{analysis.correctAnswer}</Text>
+      <View style={{ marginBottom: 24, backgroundColor: isDark ? 'rgba(16,185,129,0.1)' : '#f0fdf4', padding: 16, borderRadius: 16, borderWidth: 1, borderColor: isDark ? 'rgba(16,185,129,0.1)' : '#bbf7d0' }}>
+        <Text style={{ color: '#10b981', fontWeight: '700', fontSize: 12, letterSpacing: 1, marginBottom: 8 }}>CORRECT ANSWER</Text>
+        <View style={{ backgroundColor: isDark ? '#0b0f19' : '#f8fafc', padding: 12, borderRadius: 12, borderWidth: 1, borderColor: isDark ? 'rgba(16,185,129,0.2)' : 'rgba(0,0,0,0.06)' }}>
+          <Text style={{ color: isDark ? '#a7f3d0' : '#166534', fontFamily: 'monospace', fontSize: 15 }}>{analysis.correctAnswer}</Text>
         </View>
       </View>
 
-      <View className="mb-6 bg-indigo-500/10 p-4 rounded-2xl border-2px border-indigo-500/10">
-        <Text className="text-indigo-400 font-bold text-sm uppercase tracking-wider mb-2">💡 Key Trick</Text>
-        <Text className="text-indigo-50 leading-relaxed text-base">{analysis.keyTrick}</Text>
+      <View style={{ marginBottom: 24, backgroundColor: isDark ? 'rgba(99,102,241,0.1)' : '#eef2ff', padding: 16, borderRadius: 16, borderWidth: 1, borderColor: isDark ? 'rgba(99,102,241,0.1)' : '#c7d2fe' }}>
+        <Text style={{ color: '#818cf8', fontWeight: '700', fontSize: 12, letterSpacing: 1, marginBottom: 8 }}>💡 KEY TRICK</Text>
+        <Text style={{ color: textBody, lineHeight: 22, fontSize: 15 }}>{analysis.keyTrick}</Text>
       </View>
 
-      <View className="mb-6 bg-white/5 p-4 rounded-2xl border-2px border-white/5">
-        <Text className="text-gray-300 font-bold text-sm uppercase tracking-wider mb-2">📝 Explanation</Text>
-        <Text className="text-gray-100 leading-relaxed text-base">{analysis.explanation}</Text>
+      <View style={{ marginBottom: 24, backgroundColor: isDark ? 'rgba(255,255,255,0.04)' : '#f8fafc', padding: 16, borderRadius: 16, borderWidth: 1, borderColor: isDark ? 'rgba(255,255,255,0.04)' : '#e2e8f0' }}>
+        <Text style={{ color: textMuted, fontWeight: '700', fontSize: 12, letterSpacing: 1, marginBottom: 8 }}>📝 EXPLANATION</Text>
+        <Text style={{ color: textBody, lineHeight: 22, fontSize: 15 }}>{analysis.explanation}</Text>
       </View>
 
-      <View className="bg-amber-500/10 p-4 rounded-2xl border-2px border-amber-500/10 shadow-[0px_0px_25px_rgba(245,158,11,0.35)]">
-        <Text className="text-amber-400 font-bold text-sm uppercase tracking-wider mb-2">🧠 Trick to Remember</Text>
-        <Text className="text-amber-50 font-medium italic text-base leading-relaxed">"{analysis.trickToRemember}"</Text>
+      <View style={{ backgroundColor: isDark ? 'rgba(245,158,11,0.1)' : '#fffbeb', padding: 16, borderRadius: 16, borderWidth: 1, borderColor: isDark ? 'rgba(245,158,11,0.1)' : '#fde68a' }}>
+        <Text style={{ color: '#f59e0b', fontWeight: '700', fontSize: 12, letterSpacing: 1, marginBottom: 8 }}>🧠 TRICK TO REMEMBER</Text>
+        <Text style={{ color: textBody, fontStyle: 'italic', fontSize: 15, lineHeight: 22 }}>"{analysis.trickToRemember}"</Text>
       </View>
     </Animated.View>
   );

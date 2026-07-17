@@ -44,8 +44,8 @@ function InitialLayout() {
     const inAuthGroup = segments[0] === 'auth' || segments[0] === 'login' || segments[0] === 'register';
     const isIndex = segments[0] === 'index' || segments[0] === undefined || segments[0] === '';
 
-    if (isSignedIn && (inAuthGroup || isIndex)) {
-      router.replace('/dashboard');
+    if (isSignedIn) {
+      if (inAuthGroup || isIndex) router.replace('/dashboard');
     } else if (!isSignedIn && !inAuthGroup && !isIndex) {
       router.replace('/auth');
     }
@@ -60,6 +60,12 @@ function InitialLayout() {
         <Stack.Screen name="register" options={{ headerShown: false }} />
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen name="quiz" options={{ title: 'AI Coding Quiz' }} />
+        <Stack.Screen name="quiz-results" options={{ headerShown: false }} />
+        <Stack.Screen name="ai-from-topic" options={{ headerShown: false }} />
+        <Stack.Screen name="ai-upload-notes" options={{ headerShown: false }} />
+        <Stack.Screen name="ai-weak-areas" options={{ headerShown: false }} />
+        <Stack.Screen name="ai-mix" options={{ headerShown: false }} />
+        <Stack.Screen name="saved-questions" options={{ headerShown: false }} />
       </Stack>
     </ThemeProvider>
   );

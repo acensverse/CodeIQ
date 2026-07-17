@@ -37,7 +37,29 @@
         }
       ],
       "expo-web-browser",
-      "expo-secure-store"
+      "expo-secure-store",
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "usePrecompiledHeaders": true,
+            "compileSdk": 36,
+            "targetSdk": 36,
+            "minSdk": 26,
+            "buildToolsVersion": "36.0.0",
+            "kotlinVersion": "2.1.20",
+            "buildArchs": [
+              "arm64-v8a"
+            ],
+            "enableBundleCompression": true,
+            "enableMinifyInReleaseBuilds": true,
+            "enableShrinkResourcesInReleaseBuilds": true
+          }
+        }
+      ],
+      "expo-font",
+      "expo-image",
+      "expo-status-bar"
     ],
     "experiments": {
       "typedRoutes": true,
@@ -46,7 +68,7 @@
     "extra": {
       "router": {},
       "eas": {
-        "projectId": "fc4b2f9d-235c-4604-a45a-95cc7195ebe9"
+        "projectId": "0e317c8b-c6a4-403a-9849-6fba88b91fce"
       }
     },
     "owner": "acens"
